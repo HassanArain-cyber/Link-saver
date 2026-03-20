@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0e0e16"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ReelsVault"/>
+<link rel="manifest" href="manifest.json"/>
+<title>ReelsVault</title>
+<link rel="stylesheet" href="rv.css"/>
+</head>
+<body>
+<div class="wp-overlay"></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon">🎬</div>
+      <span class="topbar-name">ReelsVault</span>
+    </div>
+    <div class="topbar-right">
+      <div class="total-badge" id="totalBadge">0 links</div>
+    </div>
+  </header>
+  <div class="pages">
+    <!-- HOME -->
+    <div class="page active" id="pageHome">
+      <div class="save-bar">
+        <div class="slabel">💾 Save a Link</div>
+        <div class="save-row">
+          <input class="url-inp" id="urlInp" type="url" placeholder="Paste Instagram / TikTok / YouTube link…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+          <button class="save-btn" onclick="saveReel()">Save</button>
+        </div>
+        <textarea class="note-inp" id="noteInp" rows="2" placeholder="Note (optional)…"></textarea>
+        <div class="plat-pills" id="platPills">
+          <div class="ppill ppill-ig" data-p="Instagram" onclick="pickPlat(this)">📸 IG</div>
+          <div class="ppill ppill-tt" data-p="TikTok"    onclick="pickPlat(this)">🎵 TT</div>
+          <div class="ppill ppill-yt" data-p="YouTube"   onclick="pickPlat(this)">▶️ YT</div>
+          <div class="ppill ppill-th" data-p="Threads"   onclick="pickPlat(this)">🧵 Th</div>
+          <div class="ppill ppill-pi" data-p="Pinterest" onclick="pickPlat(this)">📌 Pin</div>
+          <div class="ppill ppill-ot" data-p="Other"     onclick="pickPlat(this)">🔗 Other</div>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="search-wrap">
+          <span class="s-ico">🔍</span>
+          <input class="s-inp" id="sInp" placeholder="Search…" oninput="renderReels()"/>
+        </div>
+        <button class="sort-btn" onclick="toggleSort()">⇅ <span id="sortLbl">New</span></button>
+      </div>
+      <div class="ftabs" id="ftabs">
+        <div class="ftab on"  data-f="All"       onclick="setFilter(this)">All</div>
+        <div class="ftab"     data-f="fav"        onclick="setFilter(this)">❤️ Faves</div>
+        <div class="ftab"     data-f="Instagram"  onclick="setFilter(this)">Instagram</div>
+        <div class="ftab"     data-f="TikTok"     onclick="setFilter(this)">TikTok</div>
+        <div class="ftab"     data-f="YouTube"    onclick="setFilter(this)">YouTube</div>
+        <div class="ftab"     data-f="Threads"    onclick="setFilter(this)">Threads</div>
+        <div class="ftab"     data-f="Pinterest"  onclick="setFilter(this)">Pinterest</div>
+      </div>
+      <div class="reel-list" id="reelList"></div>
+    </div>
+    <!-- STATS -->
+    <div class="page" id="pageStats">
+      <div class="pg-title">📊 Stats</div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="plat-bars" id="platBars"></div>
+    </div>
+    <!-- SETTINGS -->
+    <div class="page" id="pageSettings">
+      <div class="pg-title">⚙️ Settings</div>
+      <div class="set-group">
+        <div class="set-glabel">🖼️ Wallpaper</div>
+        <div class="set-card">
+          <div class="set-desc">Pick any image from your gallery as background.</div>
+          <div class="wp-prev" id="wpPrev" onclick="document.getElementById('wpFile').click()">
+            <span id="wpPrevTxt">📁 Tap to choose from gallery</span>
+          </div>
+          <input type="file" id="wpFile" accept="image/*" style="display:none" onchange="setWallpaper(event)"/>
+          <div class="slider-row">
+            <span class="sl-lbl">Darkness</span>
+            <input type="range" id="wpOp" min="0" max="95" value="80" oninput="setWpOp(this.value)"/>
+            <span class="sl-val" id="wpOpVal">80%</span>
+          </div>
+          <button class="set-btn set-sec" style="margin-top:10px" onclick="removeWp()">Remove Wallpaper</button>
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="set-glabel">⬇️ Download Sites Used</div>
+        <div class="set-card">
+          <div class="dl-site-list">
+            <div class="dl-site"><span>📸</span><div><b>Instagram</b><small>fastdl.app</small></div></div>
+            <div class="dl-site"><span>🎵</span><div><b>TikTok</b><small>savetik.co</small></div></div>
+            <div class="dl-site"><span>▶️</span><div><b>YouTube</b><small>v1.y2mate.nu</small></div></div>
+            <div class="dl-site"><span>🧵</span><div><b>Threads</b><small>threadster.app</small></div></div>
+            <div class="dl-site"><span>📌</span><div><b>Pinterest</b><small>klickpin.com</small></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="set-group">
+        <div class="set-glabel">💾 Backup</div>
+        <div class="set-card">
+          <div class="set-desc">Export all saved links as JSON.</div>
+          <button class="set-btn set-pri" onclick="exportData()">Export Backup</button>
+        </div>
+        <div class="set-card">
+          <div class="set-desc">Restore from a JSON backup file.</div>
+          <input type="file" id="impFile" accept=".json" style="display:none" onchange="importData(event)"/>
+          <button class="set-btn set-sec" onclick="document.getElementById('impFile').click()">Import Backup</button>
+        </div>
+        <div class="set-card">
+          <div class="set-desc">Delete all saved links permanently.</div>
+          <button class="set-btn set-dan" onclick="clearAll()">Delete Everything</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<nav class="bnav">
+  <button class="bnav-btn on" id="bn-home"     onclick="goPage('home')">    <span class="bn-ico">🏠</span>Home</button>
+  <button class="bnav-btn"    id="bn-stats"    onclick="goPage('stats')">   <span class="bn-ico">📊</span>Stats</button>
+  <button class="bnav-btn"    id="bn-settings" onclick="goPage('settings')"><span class="bn-ico">⚙️</span>Settings</button>
+</nav>
+<!-- Download Modal -->
+<div class="dl-overlay" id="dlOverlay" onclick="dlBgClose(event)">
+  <div class="dl-sheet">
+    <div class="dl-head">
+      <div class="dl-title" id="dlTitle">⬇️ Download</div>
+      <button class="dl-x" onclick="closeDl()">✕</button>
+    </div>
+    <div class="dl-info">Your link is copied to clipboard. When the downloader opens, just paste it!</div>
+    <div class="dl-url-box" id="dlUrlBox"></div>
+    <div class="dl-btns">
+      <button class="dl-go" onclick="confirmDl()">🚀 Open Downloader</button>
+      <button class="dl-cancel" onclick="closeDl()">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="rv.js"></script>
+</body>
+</html>
